@@ -9,6 +9,9 @@
 #include "hardware/i2c_health.h"
 #include "display/oled.h"
 #include "audio/audio.h"
+#ifdef TE_XIAO_IPS
+#include "audio/i2s_lease.h"
+#endif
 #include "animation.h"
 #include "animation/constants.h"
 #include "animation/util.h"
@@ -61,14 +64,20 @@ void setup() {
 
   serialLogPrintln();
   serialLogPrintln("Starting I2C");
+  #ifdef TE_XIAO_IPS
+  serialLogPrintln("SDA = GPIO5, SCL = GPIO6");
+  #else
   serialLogPrintln("SDA = GP0");
   serialLogPrintln("SCL = GP1");
+  #endif
 
   initI2cBus();
 
   delay(100);
 
+  #ifndef TE_XIAO_IPS
   initPca9685();
+  #endif
 
   initOled();
   lcd1602ApplyFromSettings();
@@ -99,6 +108,7 @@ void setup() {
   bootShowProgress(3, kBootSteps, "Servos");
 
   serialLogPrintln();
+  #ifndef TE_XIAO_IPS
   serialLogPrintln(
     "Starting MAX98357A"
   );
@@ -117,6 +127,9 @@ void setup() {
   }
 
   serialLogPrintln("I2S OK");
+  #else
+  i2sMarkFailed();
+  #endif
   bootShowProgress(4, kBootSteps, "Audio");
 
   initAudioStorage();

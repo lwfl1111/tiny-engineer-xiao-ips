@@ -10,12 +10,16 @@
 #include "network/wifi_connect.h"
 #include "settings/settings.h"
 
+#ifdef TE_XIAO_IPS
+XiaoDisplay display;
+#else
 Adafruit_SSD1306 display(
   OLED_WIDTH,
   OLED_HEIGHT,
   &Wire,
   -1
 );
+#endif
 
 bool oledAvailable = false;
 

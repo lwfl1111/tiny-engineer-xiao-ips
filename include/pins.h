@@ -7,8 +7,13 @@
 // =====================================================
 
 // I2C -> PCA9685 + OLED
+#ifdef TE_XIAO_IPS
+constexpr int I2C_SCL = 6;
+constexpr int I2C_SDA = 5;
+#else
 constexpr int I2C_SDA = 0;   // GP0
 constexpr int I2C_SCL = 1;   // GP1
+#endif
 
 // I2S -> MAX98357A
 constexpr int I2S_BCLK = 2;  // GP2
@@ -23,7 +28,11 @@ constexpr int RGB_LED_PIN = 10;
 
 // PCA9685 output enable (active LOW). GP5 → OE; default on.
 // Set PCA9685_OE_WIRED false only if OE is hard-tied off-chip (e.g. to GND).
+#ifdef TE_XIAO_IPS
+constexpr bool PCA9685_OE_WIRED = false;
+#else
 constexpr bool PCA9685_OE_WIRED = true;
+#endif
 constexpr int PCA9685_OE_PIN = 5;
 
 // =====================================================

@@ -13,6 +13,24 @@ bool i2cDeviceConnected(uint8_t address) {
   return Wire.endTransmission() == 0;
 }
 
+#ifdef TE_XIAO_IPS
+void initOled() {
+  oledAvailable = display.begin();
+  if (oledAvailable) {
+    display.setRotation(settingsOledRotate180() ? 2 : 0);
+    display.clearDisplay();
+    display.display();
+    serialLogPrintln("[display] ST7789 initialized");
+  } else {
+    serialLogPrintln("[display] ST7789 initialization failed");
+  }
+}
+bool oledDetectedAtBoot() { return false; }
+bool restartOled(bool panelOn) {
+  if (panelOn) display.ssd1306_command(SSD1306_DISPLAYON);
+  return oledAvailable;
+}
+#else
 namespace {
 
 // The panel answered at boot and the driver has its frame buffer, whether or
@@ -150,3 +168,5 @@ bool restartOled(bool panelOn) {
   oledAvailable = i2cDeviceConnected(OLED_ADDRESS) && configureOled(panelOn);
   return oledAvailable;
 }
+
+#endif

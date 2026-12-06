@@ -420,6 +420,9 @@ void beginI2cHealth() {
 }
 
 void updateI2cHealth() {
+#ifdef TE_XIAO_IPS
+  return;
+#endif
   if (!g_started) {
     return;
   }
@@ -432,6 +435,9 @@ void updateI2cHealth() {
 }
 
 bool i2cServoDriverUp() {
+#ifdef TE_XIAO_IPS
+  return false;
+#endif
   return !g_servoDriver.tracker.down();
 }
 

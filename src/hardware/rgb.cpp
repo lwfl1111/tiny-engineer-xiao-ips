@@ -98,7 +98,9 @@ rgb_led_color_order_t ledColorOrderFromSettings() {
 }
 
 void writeRgb(uint8_t r, uint8_t g, uint8_t b) {
+#ifndef TE_XIAO_IPS
   rgbLedWriteOrdered(RGB_LED_PIN, ledColorOrderFromSettings(), r, g, b);
+#endif
   g_currentR = r;
   g_currentG = g;
   g_currentB = b;
@@ -234,7 +236,9 @@ void rgbSetupHoldWireByte(uint8_t byteIndex) {
   const uint8_t r = byteIndex == 0 ? 255 : 0;
   const uint8_t g = byteIndex == 1 ? 255 : 0;
   const uint8_t b = byteIndex == 2 ? 255 : 0;
+#ifndef TE_XIAO_IPS
   rgbLedWriteOrdered(RGB_LED_PIN, LED_COLOR_ORDER_RGB, r, g, b);
+#endif
 }
 
 void rgbSetupHoldLogical(uint8_t r, uint8_t g, uint8_t b, const char* order) {
@@ -246,7 +250,9 @@ void rgbSetupHoldLogical(uint8_t r, uint8_t g, uint8_t b, const char* order) {
     use = order;
   }
 
+#ifndef TE_XIAO_IPS
   rgbLedWriteOrdered(RGB_LED_PIN, ledColorOrderFromName(use), r, g, b);
+#endif
 }
 
 void rgbSetupRelease() {
