@@ -2,6 +2,9 @@
 #include "display/xiao_display.h"
 #include <Adafruit_SSD1306.h>
 #include "display/xiao_panel.h"
+#include "display/eyes.h"
+#include "animation.h"
+#include "settings/settings.h"
 
 XiaoDisplay::XiaoDisplay() : GFXcanvas1(128, 32) {}
 
@@ -18,13 +21,17 @@ void XiaoDisplay::clearDisplay() {
 }
 
 void XiaoDisplay::display() {
-  // A 128x32 frame scales to 240x60, centered on the 240x135 panel.
-  uint16_t row[240];
-  for (int y = 0; y < 60; ++y) {
-    for (int x = 0; x < 240; ++x) {
-      row[x] = getRawPixel(x * 128 / 240, y * 32 / 60) ? 0xffff : 0x0000;
+  if (eyesActive()) {
+    xiaoPanelDrawRobot(animationName(getAnimation()), settingsLinkMode(), millis());
+    return;
+  }
+  // Keep the original status and setup messages legible in portrait mode.
+  uint16_t row[128];
+  for (int y = 0; y < 32; ++y) {
+    for (int x = 0; x < 128; ++x) {
+      row[x] = getRawPixel(x, y) ? 0xffff : 0x0000;
     }
-    xiaoPanelPushRow(37 + y, row);
+    xiaoPanelPushRow(104 + y, row);
   }
 }
 

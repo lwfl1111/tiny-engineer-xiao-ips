@@ -129,8 +129,6 @@ void initSettings() {
     serialLogPrintln("Settings: NVS open failed; using defaults");
   }
 
-  g_bootSettings = g_settings;
-
   if (legacyWifi) {
     migrateLegacyWifi();
   }
@@ -141,6 +139,15 @@ void initSettings() {
     patch.linkMode = "wifi";
     saveSettings(patch);
   }
+
+#ifdef TE_XIAO_IPS
+  // An unconfigured XIAO boots straight into the serial control path.
+  if (g_settings.linkMode[0] == '\0' && g_wifiNetworks.count() == 0) {
+    strlcpy(g_settings.linkMode, "usb", sizeof(g_settings.linkMode));
+  }
+#endif
+
+  g_bootSettings = g_settings;
 
   // Framed serial API (and LOG frames) start after NVS is loaded.
   serialLinkBegin();

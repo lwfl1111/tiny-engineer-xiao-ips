@@ -96,11 +96,13 @@ void setup() {
     bootSnapSleepPose();
   }
 
-  bootShowProgress(2, kBootSteps, "WiFi...");
+  const bool usbOnly = strcmp(settingsLinkMode(), "usb") == 0;
+  bootShowProgress(2, kBootSteps, usbOnly ? "USB-only" : "WiFi...");
   runWifiSetup();
   bootShowProgress(
     2,
     kBootSteps,
+    usbOnly ? "USB-only" :
     wifiConnected() ? "WiFi OK" :
     wifiProvisioningMode() ? "WiFi setup" : "WiFi failed"
   );
@@ -144,6 +146,8 @@ void setup() {
     bootShowProgress(kBootSteps, kBootSteps, "Ready");
     if (wifiProvisioningMode()) {
       showProvisioningOled("Join this WiFi", wifiApSsid());
+    } else if (usbOnly) {
+      showTextThenIdle("USB-only", "CLI serial");
     } else {
       showBootIpThenIdle(wifiConnected() ? wifiIpText() : "");
     }
