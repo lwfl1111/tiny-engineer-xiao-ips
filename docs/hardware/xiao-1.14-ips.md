@@ -18,12 +18,30 @@ The original flash was read to `.pio/backups/xiao-original-flash.bin` before fla
 
 The screen's physical orientation, backlight, colors, placement, and animation appearance require a visual check on the device.
 
-## Current display status on 2026-12-07
+## Display fixes and board verification
 
-- The original monochrome eye display had backlight but no visible expression. A color-test firmware displayed red, green, blue, and white on the physical screen, as confirmed by the user.
-- The portrait robot interface initially flashed and disappeared. A framebuffer version with continuous full-screen refresh still showed only a brief robot image. A diagnostic version that draws each state once was flashed; the user confirmed the robot stayed visible.
-- The current source draws a complete frame when the state changes and updates small regions for animation. This partial-refresh version compiled successfully but has not yet been flashed or visually checked. The device currently contains the earlier single-draw diagnostic build, so its behavior differs from the current source.
-- The interface currently reuses one robot image with state labels and state-specific overlays. USB commands were verified against earlier builds; animation, state transitions, colors, orientation, and stability still need to be checked on the physical screen using the current source.
+- The 1.14-inch panel uses BGR color order. Direct RGB565 drawing and Sprite refresh both produced the expected red, green, blue, and cyan after setting the ST7789 MADCTL color-order bit.
+- The port skips microphone setup and I2S recovery on XIAO. Upstream recovery could run shortly after boot and repurpose GPIO3 and GPIO4, which the LCD uses for CS and DC. The first frame could appear before both Sprite and direct drawing stopped while the backlight stayed on.
+- After both fixes, USB commands on the board switched through READY, THINKING, CODING, and back to READY. The display draws a full frame on state changes and updates small regions for animation.
+
+## Codex USB hooks
+
+Install the CLI dependencies with `npm ci --prefix packages/tiny-engineer-cli`. From a Codex session opened in this Git checkout, use the [example hooks](../../scripts/integrations/codex/hooks.example.json). Copy the example to `.codex/hooks.json` if the project has no hooks file. Otherwise merge the entries into the existing file. Use Codex's hook review to trust the commands before running them.
+
+The hooks always use USB serial. The CLI can autodetect the port. Set `TINY_ENGINEER_PORT` in the environment that launches Codex if you need to specify a device.
+
+| Codex event | XIAO display |
+| --- | --- |
+| Prompt submitted | THINKING |
+| Read or search tool starts | READING |
+| Bash or editing tool starts | CODING |
+| Permission requested | WAITING |
+| Bash returns a recognized failure | ERROR! |
+| Turn ends with a final response | TALKING, then DONE! and READY |
+| Turn interrupted | READY |
+| Session ends | SLEEP |
+
+The hook commands were exercised with simulated event payloads on the physical board and the firmware reported all nine state transitions.
 
 ## Earlier verification on 2026-12-07
 
