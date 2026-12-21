@@ -9,6 +9,11 @@
 #include "display/xiao_robot_asset.h"
 
 namespace {
+struct XiaoPanelConfig : Config_Seeed_1inch14_LCD_ST7789 {
+  // The XIAO 1.14-inch panel displays red and blue swapped with RGB order.
+  static constexpr uint8_t rgbOrder = TFT_MAD_BGR;
+};
+
 Seeed_GFX panel;
 Seeed_Sprite canvas;
 constexpr uint16_t kBackground = 0x0000;
@@ -76,7 +81,7 @@ void drawStateDetails(const char* label, uint32_t now) {
 }
 
 bool xiaoPanelBegin() {
-  if (!panel.begin<Board_XIAO_1inch14_LCD<13, 12>, Config_Seeed_1inch14_LCD_ST7789>()) {
+  if (!panel.begin<Board_XIAO_1inch14_LCD<13, 12>, XiaoPanelConfig>()) {
     return false;
   }
   panel.setRotation(0);

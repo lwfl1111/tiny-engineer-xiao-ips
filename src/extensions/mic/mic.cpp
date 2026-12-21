@@ -296,6 +296,10 @@ int micOwnedPttPin() {
 }
 
 void micApplyFromSettings() {
+#ifdef TE_XIAO_IPS
+  // The upstream I2S pins overlap the LCD CS and DC on XIAO.
+  return;
+#endif
   ExtPinClaim claims[kExtPinClaimMaxProviders];
   const size_t n = pinClaimsCollect(g_settings, claims, kExtPinClaimMaxProviders);
   const bool enabled = settingsMic();
@@ -335,6 +339,10 @@ void micApplyFromSettings() {
 }
 
 void micPoll() {
+#ifdef TE_XIAO_IPS
+  // The speaker is disabled on this board. Do not retry I2S initialization.
+  return;
+#endif
   // Retry whenever begin left the speaker Failed. startCapture can fail
   // before g_holding is set and never takes the busy lock, so only the
   // held path may release that lock.
