@@ -43,6 +43,10 @@ The hooks always use USB serial. The CLI can autodetect the port. Set `TINY_ENGI
 
 The hook commands were exercised with simulated event payloads on the physical board and the firmware reported all nine state transitions.
 
+## Next stage
+
+See the [XIAO UI and Wi-Fi plan](../plans/xiao-ui-wifi.zh.md).
+
 ## Earlier verification on 2026-12-07
 
 - The XIAO target and the original ESP32-C3 target both compiled successfully. The upstream native suite passed 208 tests. The XIAO build reported 101,752 bytes of RAM and 1,372,839 bytes of application flash.
